@@ -193,6 +193,7 @@ function buyModel(i){
 /* old buyModel removed */
 let _savedReviews=JSON.parse(localStorage.getItem('hyzin_reviews')||'null');let reviews=(_savedReviews&&_savedReviews.length>=20)?_savedReviews:([["Aisha, Malappuram",5,"കുഞ്ഞ് ഉറങ്ങാൻ ഇപ്പൊ എളുപ്പം! കരഞ്ഞാൽ തനിയെ ആടും."],["Rahul, Kochi",5,"Premium camera super! ഓഫീസിൽ ഇരുന്ന് കുഞ്ഞിനെ കാണാം."],["Fathima, Thennala",5,"Diaper announce കേട്ടപ്പോൾ ഞെട്ടി പോയി, അത്ര smart!"],["Vinoth, Chennai",4,"Swing നല്ല strong."],["Sneha, Calicut",5,"എന്റെ കുഞ്ഞ് ഇപ്പൊ തൊട്ടിലിൽ തന്നെ ഉറങ്ങും. Best purchase."],["Arun, Palakkad",5,"Battery backup Premium-ൽ കൊള്ളാം."],["Nisha, Kannur",4,"Delivery 2 ദിവസം late ആയി, പക്ഷെ product super."],["Muhammed, Kodinhi",5,"Wiper motor sound കുറവ്, കുഞ്ഞ് പേടിക്കില്ല."],["Divya, Thrissur",5,"Feeding time remind ചെയ്യും."],["Jaseem, Nannambra",5,"App control easy."],["Priya, Trivandrum",4,"Bracket fitting video കണ്ടപ്പോൾ easy ആയി."],["Shabeer, Manjeri",5,"15kg വരെ test ചെയ്തിട്ടുണ്ട് എന്ന് പറഞ്ഞത് സത്യം."],["Anitha, Kottayam",5,"Quran / rhymes സ്വന്തം ഇടാൻ പറ്റുന്നത് best feature."],["Ramesh, Coimbatore",3,"Adapter wire കുറച്ച് കൂടി നീളം വേണമായിരുന്നു."],["Hafsa, Tirur",5,"Cry reason announce - കുഞ്ഞിന് എന്താ വേണ്ടതെന്ന് മനസ്സിലാകും."],["Kiran, Ernakulam",5,"Premium worth it. Camera + weight + temp എല്ലാം ഒന്നിൽ."],["Lakshmi, Kollam",5,"തൊട്ടിൽ തുണി നല്ല quality."],["Yusuf, Perinthalmanna",5,"Customer support നല്ലത്."],["Meera, Alappuzha",5,"രാത്രി കുഞ്ഞ് കരഞ്ഞാൽ ഞാൻ എഴുന്നേൽക്കണ്ട."],["Suresh, Kozhikode",4,"Price കുറച്ച് കൂടി കുറഞ്ഞാൽ നന്നായിരുന്നു, പക്ഷെ quality-ക്ക് worth."]]);
 function renderReviews(){document.getElementById('reviewList').innerHTML=reviews.map(r=>`<div class="review"><b>${r[0]}</b> <span class="stars">${'⭐'.repeat(r[1])}</span><div>${r[2]}</div></div>`).join('');}
+window.fbSave=window.fbSave||function(c,d){try{(window.__fbq=window.__fbq||[]).push([c,d]);}catch(e){}};
 function addReview(){let n=document.getElementById('rname').value||'Customer';let t=document.getElementById('rtext').value;let s=+document.getElementById('rstar').value;if(!t){alert('Review എഴുതൂ');return;}reviews.unshift([n,s,t]);localStorage.setItem('hyzin_reviews',JSON.stringify(reviews));fbSave('reviews',{name:n,star:s,text:t,date:new Date().toLocaleString()});renderReviews();alert('Thank you! Comment Saved ✅ / നന്ദി! Comment Save ആയി ✅');document.getElementById('reviewList').scrollIntoView({behavior:'smooth'});}
 function placeOrder(silent){let n=document.getElementById('cname').value||'Customer';let p=document.getElementById('cphone').value||'-';let a=document.getElementById('caddr').value||'-';let m=document.getElementById('cmodel').value;let pay=document.getElementById('cpay').value;let inv='HYZ'+Date.now().toString().slice(-6);document.getElementById('invoiceBox').innerHTML=`<div class="invoice"><h3>🧾 HYZIN - INVOICE / BILL</h3><p><b>Invoice No:</b> ${inv}<br><b>Name:</b> ${n}<br><b>Phone:</b> ${p}<br><b>Address:</b> ${a}<br><b>Model:</b> ${m}<br><b>Payment:</b> ${pay}<br><b>Date:</b> ${new Date().toLocaleString('en-IN')}</p><p>HYZIN Smart Cradle • hyzinsmartcradle@gmail.com • 9744436943<br>Thank you! 🙏</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-dark" onclick="downloadInvoice()">⬇️ Invoice Bill Download</button><button class="btn btn-green" onclick="shareInvoice()">📤 Invoice Share</button><button class="btn btn-secondary" onclick="whatsappInvoice()">💬 WhatsApp-ൽ Share</button><button class="btn btn-secondary" onclick="undoInvoice()">↩️ Invoice Undo</button></div><p id="invoiceShareMsg" style="font-size:12px;color:#666;margin-top:8px"></p></div>`;let orders=JSON.parse(localStorage.getItem('hyzin_orders')||'[]');let o={inv,n,p,a,m,pay,date:new Date().toLocaleString()};orders.unshift(o);localStorage.setItem('hyzin_orders',JSON.stringify(orders));fbSave('orders',o);if(!silent)alert('Order Saved ✅ Invoice No: '+inv);return o;}
 function undoInvoice(){let orders=JSON.parse(localStorage.getItem('hyzin_orders')||'[]');if(orders.length==0&&!document.getElementById('invoiceBox').innerHTML){alert('Undo ചെയ്യാൻ Invoice ഇല്ല');return;}if(!confirm('Last Invoice / Order Undo ചെയ്യണോ?'))return;let r=orders.shift();localStorage.setItem('hyzin_orders',JSON.stringify(orders));document.getElementById('invoiceBox').innerHTML='<p style="color:#e91e63;font-weight:700">↩️ Last Invoice Undo ചെയ്തു. '+(r?('Invoice: '+r.inv+' Removed'):'')+'</p>';alert('Invoice Undo ✅');}
@@ -664,7 +665,7 @@ renderReviews(); console.log('HYZIN Reviews:', reviews.length);
 <!-- Firebase SDK ഇവിടെ ചേർക്കുന്നു -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   // ഇവിടെ നിങ്ങളുടെ Firebase ഡാഷ്ബോർഡിൽ നിന്നുള്ള കോൺഫിഗറേഷൻ കോപ്പി ചെയ്ത് പേസ്റ്റ് ചെയ്യുക
   const firebaseConfig = {
@@ -678,6 +679,31 @@ renderReviews(); console.log('HYZIN Reviews:', reviews.length);
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
+
+  // ---- Save to Firestore (reviews / orders) ----
+  window.fbSave = function(col, data){
+    var d = Object.assign({}, data, { ts: Date.now() });
+    return addDoc(collection(db, col), d).then(function(r){ console.log('Firebase saved:', col, r.id); return r; }).catch(function(e){
+      console.error('Firebase save error:', e);
+      if(!window.__fbErrShown){ window.__fbErrShown=1; alert('⚠️ Firebase save ആയില്ല / Not saved\nError: '+(e.code||e.message)+'\n\npermission-denied = Rules ശരിയാക്കണം\nunavailable / not-found = Firestore Database ഉണ്ടാക്കണം'); }
+    });
+  };
+  (window.__fbq || []).forEach(function(q){ window.fbSave(q[0], q[1]); });
+  window.__fbq = [];
+
+  // ---- Live reviews from Firestore ----
+  onSnapshot(collection(db, "reviews"), function(snap){
+    try{
+      var remote = [];
+      snap.forEach(function(x){ var r = x.data(); if(r && r.text) remote.push({ts:r.ts||0, v:[r.name||'Customer', +r.star||5, r.text]}); });
+      remote.sort(function(a,b){ return b.ts - a.ts; });
+      var rv = remote.map(function(o){ return o.v; });
+      var keys = {}; rv.forEach(function(r){ keys[r[0]+'|'+r[2]] = 1; });
+      reviews = rv.concat(reviews.filter(function(r){ return !keys[r[0]+'|'+r[2]]; }));
+      try{ localStorage.setItem('hyzin_reviews', JSON.stringify(reviews)); }catch(e){}
+      renderReviews();
+    }catch(e){ console.error(e); }
+  }, function(err){ console.error('Reviews live error:', err); if(!window.__fbErrShown){ window.__fbErrShown=1; alert('⚠️ Firebase read error: '+(err.code||err.message)); } });
 
   // റിയൽ-ടൈം അപ്ഡേറ്റുകൾ വായിക്കാൻ
   onSnapshot(collection(db, "updates"), (snapshot) => {
