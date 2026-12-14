@@ -123,8 +123,9 @@ let models = loadModels();
 let currentLang = document.documentElement.getAttribute('data-lang') || 'ml';
 
 function saveModels(){
+  try{models.forEach(function(m,i){ if(!m._id) m._id='p'+Date.now().toString(36)+i; });}catch(e){}
   try{localStorage.setItem('hyzin_models', JSON.stringify(models));}catch(e){alert('Phone storage full. ചെറിയ photo ഉപയോഗിക്കൂ / delete old photos');}
-  try{fetch('https://mashood-kuri-default-rtdb.firebaseio.com/hyzin/catalog.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({models:models,updated:new Date().toISOString()})}).catch(function(){});}catch(e){}
+  try{ if(window.fbSyncCatalog) window.fbSyncCatalog(); }catch(e){console.error(e);}
 }
 
 function renderModels(){
@@ -179,7 +180,7 @@ function loadRemoteModels(){
     renderModels();
   }).catch(function(){});}catch(e){}
 }
-loadRemoteModels();
+/* old RTDB load disabled - Firestore live catalog used */
 
 function buyModel(i){
   if (models[i] && models[i].soldOut) { alert(currentLang==='en'?'This model is Sold Out':'ഈ മോഡൽ Sold Out ആണ്'); return; }
@@ -525,6 +526,7 @@ function doAdminLogin(){
   // Product manager
   htmlAdmin += '<h3 style="margin:12px 0 8px;color:#111">📦 Products Manager</h3>';
   htmlAdmin += '<button class="btn btn-primary" style="margin-bottom:12px" onclick="adminAddProduct()">+ Add New Product</button>';
+  htmlAdmin += '<button class="btn btn-secondary" style="margin:0 0 12px 8px" onclick="if(window.fbSyncCatalog){fbSyncCatalog();alert(\'☁️ Cloud ലേക്ക് അയച്ചു\');}else{alert(\'Firebase ready ആയില്ല\');}">☁️ Sync All to Cloud</button>';
   htmlAdmin += '<div id="adminProductList"></div>';
 
   document.getElementById('adminContent').innerHTML = htmlAdmin;
@@ -643,10 +645,10 @@ function adminUploadPhotos(f){
       let im=new Image();
       im.onerror=done;
       im.onload=function(){
-        let sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        let sc=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');
         c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
         c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-        (models[i].images=models[i].images||[]).push(c.toDataURL('image/jpeg',0.75));
+        (models[i].images=models[i].images||[]).push(c.toDataURL('image/jpeg',0.68));
         done();
       };
       im.src=r.result;
@@ -665,7 +667,7 @@ renderReviews(); console.log('HYZIN Reviews:', reviews.length);
 <!-- Firebase SDK ഇവിടെ ചേർക്കുന്നു -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, onSnapshot, addDoc, setDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   // ഇവിടെ നിങ്ങളുടെ Firebase ഡാഷ്ബോർഡിൽ നിന്നുള്ള കോൺഫിഗറേഷൻ കോപ്പി ചെയ്ത് പേസ്റ്റ് ചെയ്യുക
   const firebaseConfig = {
@@ -690,6 +692,37 @@ renderReviews(); console.log('HYZIN Reviews:', reviews.length);
   };
   (window.__fbq || []).forEach(function(q){ window.fbSave(q[0], q[1]); });
   window.__fbq = [];
+
+  // ---- Live product catalog (Firestore: catalog/<id>) ----
+  function _catErr(e){ console.error('Catalog error:', e); if(!window.__fbErrShown){ window.__fbErrShown=1; alert('⚠️ Firebase catalog error: '+(e.code||e.message)+'\n(permission-denied = Rules-ൽ catalog ചേർക്കണം)'); } }
+  window.fbSyncCatalog = function(){
+    var keep = {};
+    models.forEach(function(m,i){
+      if(!m._id) m._id = 'p'+Date.now().toString(36)+i;
+      keep[m._id] = 1;
+      var d = JSON.parse(JSON.stringify(m)); d.order = i; d.ts = Date.now();
+      setDoc(doc(db,'catalog',m._id), d).catch(_catErr);
+    });
+    if(window.__catalogLoaded){
+      (window.__remoteIds||[]).forEach(function(id){ if(!keep[id]) deleteDoc(doc(db,'catalog',id)).catch(_catErr); });
+    }
+  };
+  onSnapshot(collection(db,'catalog'), function(snap){
+    try{
+      if(snap.metadata.hasPendingWrites) return;
+      if(!snap.metadata.fromCache){ window.__catalogLoaded = true; }
+      var arr = [];
+      snap.forEach(function(x){ var d = x.data(); if(d && d.name){ d._id = d._id || x.id; arr.push(d); } });
+      window.__remoteIds = arr.map(function(d){ return d._id; });
+      if(!arr.length) return;
+      arr.sort(function(a,b){ return (a.order||0)-(b.order||0); });
+      arr.forEach(function(m){ m.images = m.images||[]; m.videos = m.videos||[]; m.feats = m.feats||[]; m.featsMl = m.featsMl||[]; });
+      models = arr;
+      try{ localStorage.setItem('hyzin_models', JSON.stringify(models)); }catch(e){}
+      renderModels();
+      if(document.getElementById('adminProductList') && typeof renderAdminProducts==='function') renderAdminProducts();
+    }catch(e){ console.error(e); }
+  }, _catErr);
 
   // ---- Live reviews from Firestore ----
   onSnapshot(collection(db, "reviews"), function(snap){
