@@ -7207,7 +7207,7 @@ function zoomShot(b){const d=document.getElementById('zoomPic'),im=d.querySelect
 </main>
 <div style="position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;gap:8px;padding:10px;z-index:900;justify-content:center;flex-wrap:wrap"><a href="https://drive.google.com/file/d/1bKde1d92kow3IrjkwZt2cXBQsdUzIOwT/view?usp=sharing" target="_blank" rel="noopener" class="btn btn-green" style="padding:11px 16px">📱 App Download</a><a href="tel:+919744436943" class="btn btn-secondary" style="padding:11px 16px">📞 Call</a><a href="#pricing" class="btn btn-primary" style="padding:11px 16px">Pre-Book • ₹14,999 →</a></div><div style="height:64px"></div>
 <footer><div class="container">© 2026 HYZIN Smart Cradle • Heart + Technology = A Mother's Peace • Normal ₹7,999 • Standard ₹14,999 • Premium ₹19,999</div></footer>
-<div id="adminModal" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:16px;padding:22px;width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"><h3 style="color:#111">HYZIN Admin • V3.1</h3><p style="font-size:13px">Admin Login</p><input id="adminUser" placeholder="Username" autocomplete="off"><input id="adminPass" type="password" placeholder="Password"><button class="btn btn-primary" style="width:100%" onclick="doAdminLogin()">Login</button><button class="btn btn-secondary" style="width:100%;margin-top:8px" onclick="closeAdmin()">Close</button><div id="adminContent" style="margin-top:14px"></div></div></div>
+<div id="adminModal" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:16px;padding:22px;width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"><h3 style="color:#111">HYZIN Admin • V3.2</h3><p style="font-size:13px">Admin Login</p><input id="adminUser" placeholder="Username" autocomplete="off"><input id="adminPass" type="password" placeholder="Password"><button class="btn btn-primary" style="width:100%" onclick="doAdminLogin()">Login</button><button class="btn btn-secondary" style="width:100%;margin-top:8px" onclick="closeAdmin()">Close</button><div id="adminContent" style="margin-top:14px"></div></div></div>
 <div id="tapToast" style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;z-index:9999;font-size:14px;font-weight:700;white-space:nowrap;display:none">HYZIN • Tap 1 / 8</div>
 <div id="langToast" style="position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;z-index:9999;font-size:14px;display:none">Language</div>
 <script>
@@ -8057,7 +8057,7 @@ function renderModels(){
       feats=[...new Set([...standardOptions.map(pair=>pair[en?0:1]),...extra,...tierOptions.premium.slice(0,3).map(pair=>pair[en?0:1]),...feats])];
     }
     if (m.images && m.images.length) {
-      imgHtml = '<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px">' + m.images.map(u => '<img src="'+u+'" style="height:72px;border-radius:8px;border:1px solid #ddd" onerror="this.style.display=\'none\'">').join('') + '</div>';
+      imgHtml = '<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px">' + m.images.map(u => '<img src="'+u+'" style="height:118px;max-width:100%;object-fit:contain;border-radius:8px;border:1px solid #ddd" onerror="this.style.display=\'none\'">').join('') + '</div>';
     }
     return `<div class="card ${tier==='premium'&&!m.soldOut?'recommended':''} ${m.soldOut?'':' '}" style="${m.soldOut?'opacity:0.75':''}">
       ${tier?'<img class="tierPic" alt="HYZIN '+tier+'" src="'+tierPhotos[tier]+'">':''}
@@ -8174,18 +8174,59 @@ function paintAdmin(){
  else box.append(el('p','Reviews loading / unavailable'));
  if(mediaReady){box.append(el('h4','Built-in reviews • Delete / Restore'));builtReviews.forEach((r,i)=>built(r.join(' · '),'review-'+i))}
 }
+function mediaLink(raw){
+ const x=raw.trim().match(/https:\/\/[^\s]+/i);
+ return safeLink(x?x[0]:raw.trim().replace(/^(?=(?:[\w-]+\.)+[a-z]{2,}\/)/i,'https://'));
+}
+function mediaType(file){
+ if(!file)return '';
+ if(/^video\/(mp4|webm)$/i.test(file.type)||/\.(mp4|webm)$/i.test(file.name))return 'video';
+ if(/^image\/(png|jpeg|webp)$/i.test(file.type)||/\.(png|jpe?g|webp)$/i.test(file.name))return 'photo';
+ throw Error('MP4, WebM, JPG, PNG, WebP ഫയൽ തിരഞ്ഞെടുക്കുക.');
+}
+function mediaPicked(f){
+ const file=f.elements.local.files[0],out=f.querySelector('output');
+ if(!file){out.textContent='';return}
+ try{f.elements.kind.value=mediaType(file);f.elements.link.value='';out.textContent='✓ '+file.name+' • Add / Upload അമർത്തുക'}
+ catch(e){out.textContent=e.message}
+}
+function fillTargets(){
+ const select=document.getElementById('mediaTarget');if(!select)return;
+ const prev=select.value;select.replaceChildren(new Option('Home video / Photo gallery',''));
+ for(const m of models)if(m._id)select.add(new Option('Product • '+m.name,m._id));
+ if(prev){select.value=prev;if(select.value!==prev){select.add(new Option('Product unavailable',prev));select.value=prev}}
+}
 async function submitMedia(e){
  e.preventDefault();const f=e.target,b=f.querySelector('button'),msg=f.querySelector('output');b.disabled=true;
+ let stage='';
  try{
+ const file=f.elements.local.files[0],raw=f.elements.link.value.trim(),id=f.elements.destination.value;
+ if(!file&&!raw){f.elements.local.click();msg.textContent='ഫയൽ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ലിങ്ക് നൽകുക.';return}
+ let url=mediaLink(raw),kind=file?mediaType(file):f.elements.kind.value;
+ if(!file&&!url)throw Error('ശരിയായ HTTPS ലിങ്ക് നൽകുക.');
+ if(file&&raw)throw Error('ഫയലോ ലിങ്കോ ഏതെങ്കിലും ഒന്ന് മാത്രം നൽകുക.');
  if(!window.cloudAdd||!navigator.onLine)throw Error('Firebase offline');
- const raw=f.elements.link.value.trim().replace(/^(?=(?:www[.]|youtu[.]be|youtube[.]com|drive[.]google[.]com|m[.]youtube[.]com))/i,'https://');
- let url=safeLink(raw),file=f.elements.local.files[0],kind=f.elements.kind.value;
- if(mediaIssue)throw Error('siteMedia: '+mediaIssue);if(file&&raw)throw Error('File അല്ലെങ്കിൽ URL ഒന്ന് മാത്രം നൽകുക');
- if(file){msg.textContent='Uploading…';url=await uploadMedia(file,kind,p=>msg.textContent='Upload '+p+'%')}
- if(!url)throw Error('HTTPS link അല്ലെങ്കിൽ file വേണം');
- msg.textContent='Saving to Firestore…';await cloudAdd({kind,url,title:f.elements.caption.value.trim()||'HYZIN',cat:f.elements.category.value,ts:Date.now()});
- f.reset();msg.textContent='Saved ✓'
- }catch(err){msg.textContent='Save ആയില്ല • '+(err.code||err.message)+' • Firebase permissions / Storage പരിശോധിക്കുക.'}finally{b.disabled=false}
+ if(!id&&mediaIssue)throw Error('siteMedia • '+mediaIssue);
+ if(id&&(!window.__catalogLoaded||!models.some(m=>m._id===id)))throw Error('Product unavailable');
+ if(file){stage='Storage';msg.textContent='Uploading…';url=await uploadMedia(file,kind,p=>msg.textContent='Upload '+p+'%')}
+ stage=id?'catalog':'siteMedia';msg.textContent='Saving…';
+ if(id)await addProductMedia(id,kind,url);
+ else await cloudAdd({kind,url,title:f.elements.caption.value.trim()||'HYZIN',cat:f.elements.category.value,ts:Date.now()});
+ f.reset();msg.textContent='Saved ✓';
+ }catch(err){msg.textContent=[stage,err.code||err.message,stage==='Storage'?'YouTube link ഉപയോഗിച്ചും ചേർക്കാം.':''].filter(Boolean).join(' • ')}finally{b.disabled=false}
+}
+function pickVideo(i){
+ const id=models[i]?._id;
+ if(!id||!window.__catalogLoaded)return alert('Catalog loading');
+ const input=el('input');input.type='file';input.accept='video/mp4,video/webm,.mp4,.webm';
+ input.onchange=async()=>{
+ const file=input.files[0];if(!file)return;
+ const status=el('div','Uploading…');status.style.cssText='position:fixed;bottom:20px;left:10%;background:#123;color:white;padding:16px;z-index:200000';document.body.append(status);
+ try{if(mediaType(file)!=='video')throw Error('Choose MP4 or WebM');
+ const url=await uploadMedia(file,'video',p=>status.textContent='Video upload '+p+'%');
+ await addProductMedia(id,'video',url);alert('Video saved ✓')}
+ catch(e){alert((e.code||e.message)+' • Video URL ഉപയോഗിച്ചും ചേർക്കാം.')}finally{status.remove()}
+ };input.click()
 }
 function renderReviews(){paintReviews()}
 window.fbSave=window.fbSave||function(c,d){try{(window.__fbq=window.__fbq||[]).push([c,d]);}catch(e){}};
@@ -8519,16 +8560,16 @@ function doAdminLogin(){
   else htmlAdmin += orders.slice(0,8).map(o => (o.inv||'') + ' — ' + (o.n||'') + ' — ' + (o.m||'') + ' — ' + (o.date||'')).join('<br>');
   htmlAdmin += '</div>';
 
-  htmlAdmin += `<details open id="manage"><summary>Video & Review Manager • V3.1</summary>
+  htmlAdmin += `<details open id="manage"><summary>Video & Review Manager • V3.2</summary>
 <div style="display:flex;gap:8px;margin:12px 0"><button type="button" class="btn btn-secondary" onclick="document.getElementById('reviewTools').scrollIntoView({block:'center'})">Reviews ↓</button><button type="button" class="btn btn-secondary" onclick="document.getElementById('galleryTools').scrollIntoView({block:'center'})">Gallery ↓</button></div>
 <p id="syncStatus"></p><strong>+ Add video / photo</strong>
-<form onsubmit="submitMedia(event)">
+<form onsubmit="submitMedia(event)"><label>എവിടെ ചേർക്കണം?</label><select name="destination" id="mediaTarget"></select>
 <select name="kind"><option value="video">Video • Home page</option><option value="photo">Photo • Gallery</option></select>
 <select name="category"><option value="1">Photo category • Normal</option><option value="2">Standard</option><option value="3">Premium</option><option value="4">Compare</option><option value="5">Parts</option></select>
 <input name="caption" placeholder="Title (optional)" maxlength="100">
-<input name="link" type="text" inputmode="url" placeholder="https://… YouTube, Drive, MP4, photo">
+<input name="link" oninput="if(this.value)this.form.elements.local.value=''" type="text" inputmode="url" placeholder="https://… YouTube, Drive, MP4, photo">
 <small>അല്ലെങ്കിൽ ഫോണിൽ നിന്ന് ഫയൽ തിരഞ്ഞെടുക്കുക</small>
-<input name="local" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm">
+<input name="local" onchange="mediaPicked(this.form)" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm">
 <button class="btn btn-primary">+ Add / Upload</button><output aria-live="polite"></output></form>
 <p>Built-in ഇനങ്ങൾ Delete ചെയ്താൽ സൈറ്റിൽ മറയും. Restore ചെയ്യാം. മറ്റു Delete സ്ഥിരമാണ്. Storage ഫയൽ നിലനിൽക്കും.</p><div id="manageList"></div></details>`;
   // Product manager
@@ -8549,6 +8590,7 @@ function adminLogout(){
 }
 
 function renderAdminProducts(){
+  fillTargets();
   let box=document.getElementById('adminProductList'); if(!box)return;
   const B=function(label,fn,extra){return '<button class="btn btn-secondary" style="padding:8px 12px;font-size:13px;'+(extra||'')+'" onclick="'+fn+'">'+label+'</button>';};
   box.innerHTML=models.map(function(m,i){
@@ -8560,6 +8602,7 @@ function renderAdminProducts(){
       +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'
       +B('✏️ Edit','adminEditProduct('+i+')')
       +B(m.soldOut?'✅ In Stock ആക്കുക':'🚫 Out of Stock ആക്കുക','adminToggleSold('+i+')')
+      +B('🎬 Video Upload','pickVideo('+i+')')
       +B('📷 Photo Upload','adminPickPhoto('+i+')')
       +B('🗑️ Delete','adminDeleteProduct('+i+')','color:#c62828')
       +'</div></div>';
@@ -8596,6 +8639,7 @@ function adminEditProduct(i){
     +'<label style="'+L+'">Stock</label><select id="ae_stock"><option value="in"'+(m.soldOut?'':' selected')+'>✅ In Stock</option><option value="out"'+(m.soldOut?' selected':'')+'>🚫 Out of Stock</option></select>'
     +'<label style="'+L+'">📷 Photos</label><div id="ae_photos"></div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-secondary" style="padding:8px 12px;font-size:13px" onclick="adminPickPhoto('+i+')">📷 Photo Upload</button><button class="btn btn-secondary" style="padding:8px 12px;font-size:13px" onclick="adminAddImage('+i+')">🔗 Photo URL</button></div>'
+    +'<button class="btn btn-secondary" onclick="pickVideo('+i+')">🎬 Video Upload</button>'
     +'<label style="'+L+'">🎬 Videos</label><div id="ae_videos"></div>'
     +'<button class="btn btn-secondary" style="padding:8px 12px;font-size:13px;margin-top:6px" onclick="adminAddVideo('+i+')">🎬 Video URL ചേർക്കുക</button>'
     +'<div style="display:flex;gap:8px;margin-top:18px"><button class="btn btn-primary" style="flex:1" onclick="adminSaveEdit('+i+')">💾 Save</button><button class="btn btn-secondary" style="flex:1" onclick="adminCloseEdit()">Close</button></div></div>';
@@ -8638,17 +8682,18 @@ async function adminDeleteProduct(i){
 function adminToggleSold(i){models[i].soldOut=!models[i].soldOut; adminRefresh(i);}
 function adminAddImage(i){
   let url=prompt('Paste Photo URL (https://...):'); if(!url||!url.trim())return;
-  (models[i].images=models[i].images||[]).push(url.trim()); adminRefresh(i);
+  if(!mediaLink(url))return alert('Photo URL പരിശോധിക്കുക');(models[i].images=models[i].images||[]).push(mediaLink(url)); adminRefresh(i);
 }
 function adminDeleteImage(i,j){if(!confirm('Delete this photo?'))return;models[i].images.splice(j,1);adminRefresh(i);}
 function adminAddVideo(i){
   let url=prompt('Paste Video URL (YouTube / Drive / mp4 link):'); if(!url||!url.trim())return;
-  if(!safeLink(url.trim()))return alert('HTTPS URL വേണം');(models[i].videos=models[i].videos||[]).push(safeLink(url.trim())); adminRefresh(i);
+  if(!mediaLink(url))return alert('HTTPS URL വേണം');(models[i].videos=models[i].videos||[]).push(mediaLink(url)); adminRefresh(i);
 }
 function adminDeleteVideo(i,j){if(!confirm('Delete this video?'))return;models[i].videos.splice(j,1);adminRefresh(i);}
 function adminPickPhoto(i){
   window.__adminIdx=i;
   let f=document.getElementById('adminFile');
+  if(f)f.value='';
   if(!f){f=document.createElement('input');f.type='file';f.id='adminFile';f.accept='image/*';f.multiple=true;f.style.display='none';f.onchange=function(){adminUploadPhotos(f);};document.body.appendChild(f);}
   f.click();
 }
@@ -8686,7 +8731,7 @@ renderReviews(); console.log('HYZIN Reviews:', reviews.length);
 <!-- Firebase SDK ഇവിടെ ചേർക്കുന്നു -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, onSnapshot, addDoc, setDoc, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, onSnapshot, addDoc, setDoc, doc, deleteDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   // ഇവിടെ നിങ്ങളുടെ Firebase ഡാഷ്ബോർഡിൽ നിന്നുള്ള കോൺഫിഗറേഷൻ കോപ്പി ചെയ്ത് പേസ്റ്റ് ചെയ്യുക
   const firebaseConfig = {
@@ -8743,10 +8788,11 @@ renderReviews(); console.log('HYZIN Reviews:', reviews.length);
     arr.sort((a,b)=>(a.order||0)-(b.order||0));
     const i=window.__adminIdx;
     if(document.getElementById('adminEditBox')&&models[i]?._id!==arr[i]?._id)adminCloseEdit();
-    models=arr;
+    models=arr; if(document.getElementById("ae_videos"))adminEditMedia(i);
     try{localStorage.setItem('hyzin_models',JSON.stringify(models));}catch(e){}
     renderModels();renderAdminProducts();
   },e=>{window.__catalogLoaded=false;_catErr(e);});
+  window.addProductMedia=(id,kind,url)=>updateDoc(doc(db,'catalog',id),{[kind==='video'?'videos':'images']:arrayUnion(url)});
   window.cloudChange=async (kind,id,restore=false)=>{
     if(!navigator.onLine)throw Error('Offline');
     if(kind==='reviews')return deleteDoc(doc(db,'reviews',id));
@@ -8756,6 +8802,7 @@ renderReviews(); console.log('HYZIN Reviews:', reviews.length);
   };
   window.cloudAdd=data=>addDoc(collection(db,'siteMedia'),data);
   window.uploadMedia=async(file,kind,progress)=>{
+    if(!file.type&&mediaType(file)===kind)file=new File([file],file.name,{type:kind==='video'?(/webm$/i.test(file.name)?'video/webm':'video/mp4'):'image/'+file.name.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg')});
     if(kind==='video'?!/^video\/(mp4|webm)$/.test(file.type):!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('MP4, WebM / JPG, PNG, WebP');
     const sdk=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js');
     const store=sdk.getStorage(app);store.maxUploadRetryTime=45000;const target=sdk.ref(store,'siteMedia/'+doc(collection(db,'siteMedia')).id);
@@ -8792,5 +8839,17 @@ renderReviews(); console.log('HYZIN Reviews:', reviews.length);
     });
   });
 </script>
-</body>
+<style>#modelGrid img,#ae_photos img,#adminProductList img{cursor:zoom-in}#zoomPic img{clear:both;object-fit:contain}#zoomPic button{min-width:44px;min-height:44px}</style>
+<script>
+function productPhotoTap(e){
+ const photo=e.target.closest?.('#modelGrid img,#ae_photos img,#adminProductList img');
+ if(!photo)return;
+ e.preventDefault();
+ const dialog=document.getElementById('zoomPic'),big=dialog.querySelector('img');
+ big.src=photo.currentSrc||photo.src;big.alt=photo.alt||'HYZIN';
+ dialog.showModal();
+}
+document.addEventListener('click',productPhotoTap);
+document.getElementById('zoomPic').addEventListener('click',function(e){if(e.target===this)this.close()});
+</script></body>
 </html>
