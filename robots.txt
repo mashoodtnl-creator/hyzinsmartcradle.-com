@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hyzsmart.netlify.app/sitemap.xml
